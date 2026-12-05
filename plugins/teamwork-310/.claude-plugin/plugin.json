@@ -17,5 +17,7 @@
     "hooks"
   ],
   "license": "MIT",
-  "documentationUrl": "https://github.com/simoosh/teamworK_310"
+  "documentationUrl": "https://github.com/simoosh/teamworK_310",
+  "privacyPolicyUrl": "https://github.com/simoosh/teamworK_310/blob/main/plugins/teamwork-310/PRIVACY.md",
+  "supportUrl": "https://github.com/simoosh/teamworK_310/issues"
 }

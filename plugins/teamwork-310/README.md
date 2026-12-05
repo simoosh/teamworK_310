@@ -54,6 +54,14 @@ Admin commands (admins and the creator only):
 
 Agents that are not Claude Code get the same procedures from `AGENTS.md`: tell them "teamwork_310 add alice" and they follow the protocol.
 
+## Data and services
+
+- **Personal data.** The plugin reads and stores the collaborators' GitHub usernames, names and profile links, in the project's own repository (`teamwork/team.conf`, `teamwork/README.md`).
+- **Services.** It talks only to **GitHub**, through the user's own `git` and `gh`: the project's repository, and the GitHub API (usernames and profiles, collaborators, push activity, permissions, and the latest plugin version from this repository).
+- **No server.** It has no server of its own, and the author receives no data.
+
+Details: [Privacy](PRIVACY.md).
+
 ## Updates
 
 A project is pinned to the plugin version its creator accepted (`plugin_version` in `team.conf`). When a new version is published here, the creator's agent shows the changelog and asks: accept, deny, or "is this compatible with my project?". Only the creator decides. Everyone follows the accepted protocol.
