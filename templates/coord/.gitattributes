@@ -1,3 +1,0 @@
-* text=auto eol=lf
-# Two agents appending at the same time keep both entries
-teamwork/Update.md merge=union
