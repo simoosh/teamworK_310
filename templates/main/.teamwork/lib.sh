@@ -1,6 +1,9 @@
 # teamwork_310 shared shell helpers (POSIX sh). Sourced by the hooks and by check-coord.sh.
 # Installed next to the hooks as .git/hooks/teamwork-lib.sh by .teamwork/install-hooks.sh.
 
+# Files of the method itself, owned by the admins (outside every zone).
+TW_METHOD_FILES=".teamwork,AGENTS.md,CLAUDE.md,.gitattributes,.github/workflows/teamwork-ci.yml"
+
 tw_lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
 # tw_kv KEY FILE: value of KEY=... (first match), without CR.

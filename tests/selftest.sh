@@ -134,6 +134,12 @@ DESC="kicked collaborator pushes"; nok git push -q origin carol/feat-x
 cd "$T/dave" || exit 1
 git switch -q -c dave/feat-x; echo "d" >> src/app.txt; git commit -qam "feat: d"
 DESC="member without zones pushes his own branch"; ok git push -q origin dave/feat-x
+git switch -q -c dave/docs-agents main; echo "more rules" >> AGENTS.md; git commit -qam "docs: change agent rules"
+DESC="non-admin changes a teamwork_310 file"; nok git push -q origin dave/docs-agents
+
+cd "$T/alice" || exit 1
+git switch -q -c alice/chore-teamwork; echo "# note" >> .teamwork/project.conf; echo "rules" >> AGENTS.md; git commit -qam "chore: update teamwork files"
+DESC="admin changes teamwork_310 files outside his zones"; ok git push -q origin alice/chore-teamwork
 
 cd "$T/eve" || exit 1
 git switch -q -c eve/feat-x; echo "e" > docs/e.txt; git add -A; git commit -qm "feat: e"

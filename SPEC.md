@@ -1,4 +1,4 @@
-# teamwork_310: specification (v0.1.0)
+# teamwork_310: specification (v0.1.1)
 
 teamwork_310 lets several humans, each working with one AI agent, share one Git repository without stepping on each other. Every change is logged and every rule is checked before a push.
 
@@ -93,6 +93,7 @@ alias=<other account>|<member username>
 - a force-push (the remote tip is not an ancestor of the pushed commit);
 - a work branch that does not start with `<me>/`, and in particular another member's branch;
 - once my zones are defined, any changed file outside them (compared with the merge base of the default branch);
+- a change to the teamwork_310 files (`.teamwork/`, `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.github/workflows/teamwork-ci.yml`) by a non-admin. These files belong to the admins and sit outside every zone;
 - any push by a kicked collaborator, an unknown identity, or a missing identity file;
 - on the coordination branch:
   - a file outside `teamwork/` or `.gitattributes`;

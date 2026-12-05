@@ -66,4 +66,4 @@ A project is pinned to the plugin version its creator accepted (`plugin_version`
 sh tests/selftest.sh
 ```
 
-Builds a throw-away remote and clones, and checks each rule of the hook (21 cases). Needs only git and a POSIX shell (Git Bash on Windows).
+Builds a throw-away remote and clones, and checks each rule of the hook (23 cases). Needs only git and a POSIX shell (Git Bash on Windows).

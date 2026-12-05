@@ -2,6 +2,16 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.1.1 (2026-12-05)
+
+Fixes found by a first real setup on a test repository.
+
+- The teamwork_310 files (`.teamwork/`, `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.github/workflows/teamwork-ci.yml`) now belong to the admins, outside every zone. Before, the hook refused the creator's own setup PR when those files were outside the creator's zones.
+- Setup order: the hooks are installed before the first push, so the hook checks the creation of the coordination branch.
+- Protocol: every `{{...}}` placeholder must be filled, with one `member=` line and one README row per collaborator.
+
+What changes for a project that accepts it: non-admins can no longer change those files, even inside their zones.
+
 ## 0.1.0 (2026-12-05)
 
 First version.

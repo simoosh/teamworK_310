@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.1.0. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.1.1. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -13,7 +13,7 @@ Words in `code` are literal. `<coord>` is the coordination branch and `<main>` t
 4. Never create accounts, never type passwords, tokens or keys. If a service needs a login, tell your human.
 5. Never commit a file listed as private, a secret, or anything matched by `.teamwork/secret-patterns.txt`.
 6. Never edit or delete an existing line of `teamwork/Update.md`. Append only.
-7. Never work on another collaborator's branch, and never change files outside your zones once they are defined.
+7. Never work on another collaborator's branch, and never change files outside your zones once they are defined. The teamwork_310 files (`.teamwork/`, `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.github/workflows/teamwork-ci.yml`) belong to the admins, whatever the zones say.
 8. Write all documentation, log entries, commit messages and PR texts in English. Speak to your human in their language.
 9. Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `perf:`, `build:`, `ci:`), imperative, at most 72 characters.
 
@@ -73,26 +73,27 @@ Ask the questions below in the human's language. Items marked **required** must 
 
 Documentation language is not a question: it is always English.
 
-Then:
-1. Build the coordination branch from the plugin's `templates/coord/` files:
-   - `git switch --orphan <coord>` in a worktree (`git worktree add --detach .git/teamwork-wt` then `git -C .git/teamwork-wt switch --orphan <coord>`);
-   - copy the templates and fill `team.conf` and `README.md` with the answers;
-   - copy `PROTOCOL.md`, create the custom files;
-   - `plugin_version` = the plugin version.
-
-   Commit `chore: set up teamwork coordination branch`, push with `git push -u origin <coord>`.
-2. Build the main-side files from `templates/main/`:
+Then, in this order (the hooks must be installed before the first push, so the hook checks the setup itself):
+1. Build the main-side files from `templates/main/` on a new branch `<creator>/chore-teamwork-setup`:
    - `AGENTS.md`, `CLAUDE.md` (merge into existing ones: never delete the project's own instructions);
    - `.gitattributes` (add the lines if the file exists);
    - `.teamwork/` with `project.conf` filled in;
    - `ci.sh` with the confirmed commands between the markers;
    - `.github/workflows/teamwork-ci.yml`, with the toolchain setup step for the stack, unless no collaborator can use GitHub Actions and the creator says not to add it.
 
-   Commit them on `<creator>/chore-teamwork-setup`, push, open a PR. Never push them to `<main>`.
-3. Run `sh .teamwork/install-hooks.sh`. Write `<creator>` into `.git/teamwork-identity`. Append each private file to `.git/info/exclude`.
-4. Append a `DECISION · Team set up` entry to `Update.md` (members, admins = the creator, zones status, labels).
-5. Offer to protect `<main>` (PR required, `teamwork-ci` check required, no force-push) and to block force-push and deletion on `<coord>`. Apply it with `gh api` only after the creator says yes. Mention that GitHub Free does not protect branches of private repositories.
-6. Tell the creator what to send to each collaborator:
+   Commit them. Do not push yet.
+2. Run `sh .teamwork/install-hooks.sh`. Write `<creator>` into `.git/teamwork-identity`. Append each private file to `.git/info/exclude`.
+3. Build the coordination branch from the plugin's `templates/coord/` files:
+   - in a worktree: `git worktree add --detach .git/teamwork-wt`, then `git -C .git/teamwork-wt switch --orphan <coord>`;
+   - copy the templates and fill every `{{...}}` placeholder of `team.conf` and `README.md` with the answers, one `member=` line and one README row per collaborator;
+   - copy `PROTOCOL.md`, create the custom files;
+   - `plugin_version` = the plugin version.
+
+   Commit `chore: set up teamwork coordination branch`, push with `git push -u origin <coord>`.
+4. Append a `DECISION · Team set up` entry to `Update.md` (members, admins = the creator, zones status, labels) and push it.
+5. Push `<creator>/chore-teamwork-setup` and open a PR. Never push these files to `<main>`.
+6. Offer to protect `<main>` (PR required, `teamwork-ci` check required, no force-push) and to block force-push and deletion on `<coord>`. Apply it with `gh api` only after the creator says yes. Mention that GitHub Free does not protect branches of private repositories.
+7. Tell the creator what to send to each collaborator:
    - an invitation to the repository (they do it on GitHub);
    - the plugin install lines from the plugin README;
    - "clone the repository, then type `/teamwork_310`".

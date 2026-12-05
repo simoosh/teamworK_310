@@ -88,9 +88,17 @@ check_work() { # $1 branch, $2 local sha
     *) fail "branch '$_b' is not yours. Name your branches $ME_CANON/<type>-<slug>." ;;
   esac
 
+  _mb=$(git merge-base "refs/remotes/origin/$TW_MAIN" "$_l" 2>/dev/null) || _mb=$EMPTY_TREE
+  # Files of the method itself belong to the admins, whatever the zones say.
+  _method=$(git diff --name-only "$_mb" "$_l" | while IFS= read -r _f; do
+    tw_in_zones "$_f" "$TW_METHOD_FILES" && printf '  %s\n' "$_f"
+  done)
+  [ -z "$_method" ] || [ "$ADMIN" = 1 ] || fail "only admins change the teamwork_310 files:
+$_method"
+
   if [ -n "$ME_ZONES" ] && [ "$ME_ZONES" != "-" ]; then
-    _mb=$(git merge-base "refs/remotes/origin/$TW_MAIN" "$_l" 2>/dev/null) || _mb=$EMPTY_TREE
     _out=$(git diff --name-only "$_mb" "$_l" | while IFS= read -r _f; do
+      tw_in_zones "$_f" "$TW_METHOD_FILES" && continue
       tw_in_zones "$_f" "$ME_ZONES" || printf '  %s\n' "$_f"
     done)
     [ -z "$_out" ] || fail "files outside your zones ($ME_ZONES):
