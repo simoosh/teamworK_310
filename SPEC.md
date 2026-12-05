@@ -1,8 +1,8 @@
-# teamwork_310: specification (v0.1.3)
+# teamwork_310: specification (v0.1.4)
 
 teamwork_310 lets several humans, each working with one AI agent, share one Git repository without stepping on each other. Every change is logged and every rule is checked before a push.
 
-It packages the method first used on the ODEJ kiosk project: a `teamwork/` folder with shared rules and an append-only log, merged with Git's `union` driver so that two agents writing at once never conflict.
+It packages a method first used on a real two-person project: a `teamwork/` folder with shared rules and an append-only log, merged with Git's `union` driver so that two agents writing at once never conflict.
 
 Plugin id: `teamwork-310` (kebab-case, required by the Claude.ai marketplace sync). Commands keep the `teamwork_310` spelling.
 
@@ -191,7 +191,7 @@ Each is a separate command for autocomplete. Arguments are case-insensitive. Onl
 | `/teamwork_310_ci_0` | Turn the mandatory local CI off for everyone |
 | `/teamwork_310_ci_1` | Turn it back on |
 
-**Admin audit (R5.4, R5.5).** After every fetch, `check-coord.sh` lists each admin grant. For a grant that concerns its own human, an agent asks the GitHub API who really pushed it (`gh api repos/O/R/activity`).
+**Admin audit.** After every fetch, `check-coord.sh` lists each admin grant. For a grant that concerns its own human, an agent asks the GitHub API who really pushed it (`gh api repos/O/R/activity`).
 
 If the pusher was neither an admin in the parent version nor the creator, the agent:
 1. demotes its own human with a new commit;
@@ -215,6 +215,6 @@ The creator is the permanent root of trust: they may always give themselves admi
 ## 11. Known limits (v1)
 
 - Hooks run on the pusher's machine. A human can skip them (`--no-verify`) or edit `team.conf` by hand. The admin audit and the post-pull checks catch it afterwards, they do not prevent it.
-- R5.4 puts the demotion in the hands of the usurper's own agent. A human who works without their agent is not demoted automatically. Other agents still see the illegitimate grant in `check-coord.sh` and should raise a `BLOCKER`.
+- The design puts the demotion in the hands of the usurper's own agent. A human who works without their agent is not demoted automatically. Other agents still see the illegitimate grant in `check-coord.sh` and should raise a `BLOCKER`.
 - The repository activity API keeps 90 days of pushes. Older grants cannot be audited.
-- A private plugin repository can only be installed, and checked for updates, by people invited to it.
+- The plugin repository must stay readable by every collaborator (it is public) for installs and update checks.

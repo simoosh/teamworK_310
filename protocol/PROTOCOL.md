@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.1.3. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.1.4. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.

@@ -18,8 +18,6 @@ Full design: [SPEC.md](SPEC.md). The procedures agents follow: [protocol/PROTOCO
 
 ## Install (Claude Code, CLI or desktop app)
 
-This repository is private for now: you need to be invited to it, and git on your machine must be able to read it (for example `gh auth login`).
-
 ```
 /plugin marketplace add simoosh/teamworK_310
 /plugin install teamwork-310@teamwork-310
@@ -60,6 +58,12 @@ Agents that are not Claude Code get the same procedures from `AGENTS.md`: tell t
 
 A project is pinned to the plugin version its creator accepted (`plugin_version` in `team.conf`). When a new version is published here, the creator's agent shows the changelog and asks: accept, deny, or "is this compatible with my project?". Only the creator decides. Everyone follows the accepted protocol.
 
+## Requirements
+
+- A GitHub repository with at least one commit on the default branch (GitLab support is planned).
+- `git` and a POSIX shell (Git Bash on Windows), and the GitHub CLI `gh`, logged in by each person.
+- Each collaborator must be invited to the repository on GitHub.
+
 ## Test
 
 ```
@@ -67,3 +71,7 @@ sh tests/selftest.sh
 ```
 
 Builds a throw-away remote and clones, and checks each rule of the hook (23 cases). Needs only git and a POSIX shell (Git Bash on Windows).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

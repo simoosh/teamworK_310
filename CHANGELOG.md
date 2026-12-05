@@ -2,6 +2,12 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.1.4 (2026-12-05)
+
+- Public release: MIT license, requirements in the README.
+
+What changes for a project that accepts it: nothing.
+
 ## 0.1.3 (2026-12-05)
 
 - Setup round 2 no longer asks the creator to type names and usernames.
