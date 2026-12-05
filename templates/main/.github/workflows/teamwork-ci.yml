@@ -1,0 +1,22 @@
+# teamwork_310 CI on GitHub Actions. It runs the same script as the local pre-push hook.
+name: teamwork-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main] # replaced with the default branch at setup
+
+permissions:
+  contents: read
+
+jobs:
+  teamwork-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # >>> toolchain: written at setup for the project's stack, for example:
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version-file: .nvmrc
+      # <<< toolchain
+      - run: sh .teamwork/ci.sh

@@ -1,0 +1,10 @@
+#!/bin/sh
+# teamwork_310 post-merge hook: after a pull, run the CI so local and pulled work are checked together.
+# Informative only: git cannot undo a pull from here. Installed by .teamwork/install-hooks.sh.
+
+if [ -f .teamwork/ci.sh ]; then
+  echo "teamwork_310: new commits pulled, running .teamwork/ci.sh" >&2
+  sh .teamwork/ci.sh < /dev/null >&2 || echo "teamwork_310: CI FAILED after the pull. Fix it before anything else; if the failure comes from the default branch, write a BLOCKER." >&2
+fi
+if [ -x "$(dirname "$0")/post-merge.local" ]; then "$(dirname "$0")/post-merge.local" "$@"; fi
+exit 0

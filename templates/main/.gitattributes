@@ -1,0 +1,8 @@
+# teamwork_310: LF everywhere, so the shell hooks and scripts run on every OS
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Append-only team log (it lives on the coordination branch; kept here so a merge anywhere stays clean)
+teamwork/Update.md merge=union

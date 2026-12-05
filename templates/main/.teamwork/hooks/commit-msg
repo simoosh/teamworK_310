@@ -1,0 +1,10 @@
+#!/bin/sh
+# teamwork_310 commit-msg hook: refuses AI attribution lines (PROTOCOL.md, rule 1).
+# Installed into .git/hooks by .teamwork/install-hooks.sh.
+
+if grep -v '^#' "$1" | grep -Eiq 'co-authored-by:.*(claude|anthropic|openai|chatgpt|gpt|copilot|codex|cursor|gemini|devin|bot@|noreply@)|generated (with|by) (an )?(ai|claude|chatgpt|copilot|codex|cursor|gemini)|noreply@anthropic\.com'; then
+  echo "teamwork_310 commit-msg: refused: remove the AI attribution line (Co-Authored-By, Generated with...)." >&2
+  exit 1
+fi
+if [ -x "$(dirname "$0")/commit-msg.local" ]; then exec "$(dirname "$0")/commit-msg.local" "$@"; fi
+exit 0
