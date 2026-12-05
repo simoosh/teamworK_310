@@ -2,11 +2,17 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.2.1 (2026-12-05)
+
+- The development tools (self-test, template extractor) left the public repository: the directory refuses shell scripts anywhere in it. New icon.
+
+What changes for a project that accepts it: nothing.
+
 ## 0.2.0 (2026-12-05)
 
 Restructured to meet the Claude plugin directory rules.
 
-- The plugin now lives in `plugins/teamwork-310/` of its repository. The self-test and the template extractor moved to `dev/`, outside the plugin.
+- The plugin now lives in `plugins/teamwork-310/` of its repository. The self-test and the template extractor moved out of the plugin.
 - The template files are no longer shipped as scripts. They are fenced blocks in `templates/main-files.md` and `templates/coord-files.md`, one heading per file path, and Setup writes them into the project. The content is unchanged.
 - Skill descriptions are quoted YAML.
 - The protocol no longer mentions `curl`. It uses `gh api` only.

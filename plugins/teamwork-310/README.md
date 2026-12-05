@@ -64,10 +64,6 @@ A project is pinned to the plugin version its creator accepted (`plugin_version`
 - `git` and a POSIX shell (Git Bash on Windows), and the GitHub CLI `gh`, logged in by each person.
 - Each collaborator must be invited to the repository on GitHub.
 
-## Test
-
-The self-test lives outside the plugin, in the repository's `dev/` folder (`dev/selftest.sh`). It builds a throw-away remote and clones, and checks each rule of the hook (23 cases).
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
