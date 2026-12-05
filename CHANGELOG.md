@@ -2,6 +2,21 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.1.2 (2026-12-05)
+
+- Every question is now a multiple-choice question: in Claude Code, the agent uses the `AskUserQuestion` tool, and other agents use numbered choices.
+- The setup asks its questions in 5 rounds:
+  - username, number of collaborators, project commands and security audit;
+  - names and usernames;
+  - agent tool, CI mode and zones of each collaborator;
+  - blockers, private files, custom files and branch protection;
+  - labels by theme.
+
+  It ends with a summary to confirm.
+- Join, kick, readded and update choices use the same UI.
+
+What changes for a project that accepts it: only how agents ask questions.
+
 ## 0.1.1 (2026-12-05)
 
 Fixes found by a first real setup on a test repository.

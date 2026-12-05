@@ -15,4 +15,4 @@ Kick the collaborator named in the arguments. An admin must lose admin rights fi
 2. Run the Session routine (protocol section 5) if it has not run in this session.
 3. Check that the user is an admin or the creator (protocol section 8). If not, refuse and say who the admins are.
 4. Follow protocol section 8.3. Ask for any missing argument; never guess it.
-5. Speak the user's language. Write commits and log entries in English, without any AI mention.
+5. Ask every choice with the `AskUserQuestion` tool (protocol section 1b). Speak the user's language. Write commits and log entries in English, without any AI mention.

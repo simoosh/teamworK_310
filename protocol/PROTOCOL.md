@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.1.1. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.1.2. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -30,6 +30,21 @@ Words in `code` are literal. `<coord>` is the coordination branch and `<main>` t
   If the push is rejected because someone pushed first, `git pull --rebase` again and push again. `Update.md` uses the `union` merge driver, so concurrent appends merge cleanly. Never resolve a conflict by deleting someone else's lines: if a conflict is not in `Update.md`, stop and write a BLOCKER.
 - `teamwork/team.conf` is the source of truth. `teamwork/README.md` is its human view: when you change `team.conf`, update the README tables in the same commit.
 
+## 1b. Asking your human
+
+Every choice the protocol asks for is a multiple-choice question.
+
+- **Claude Code:** use the `AskUserQuestion` tool. Never write a list of questions in the chat when a tool can ask them.
+  - At most 4 questions per call, 2 to 4 options each.
+  - Put the detected or recommended answer first, marked "(Recommended)".
+  - Use `multiSelect: true` when several answers can be true.
+  - The tool always adds an "Other" field. That is where the human types a free answer (a username, a path, a command).
+- **Other agents:** if your tool has a similar question UI, use it. Otherwise write each question as a numbered multiple-choice list, one round at a time, and wait.
+- **Free text** (names, usernames, paths) that no option can cover:
+  - offer the detected value as an option when there is one, and let "Other" carry the rest;
+  - otherwise ask for all of it in one short chat message, for example "the name and GitHub username of each collaborator, one per line".
+- **Required questions:** never offer an option that skips a required question.
+
 ## 2. Which procedure to run
 
 When your human types `/teamwork_310 [prompt]`, or says "teamwork" with a request, or at the start of any session in a repository that has `.teamwork/project.conf` or an `origin/<coord>` branch:
@@ -48,28 +63,46 @@ Prerequisites, check them and explain any that is missing:
 - `gh auth status` is logged in (the human logs in; you never type credentials).
 - `origin/<main>` exists with at least one commit. If the repository is empty, ask the human to add a first commit through GitHub ("Add a README") so you never push to `<main>`.
 
-Ask the questions below in the human's language. Items marked **required** must be answered before you go on. If an answer is missing, say which one and wait. Never fill one in yourself.
+Ask the questions in the human's language, as multiple-choice rounds (section 1b). Questions marked **required** must be answered before you go on. If an answer is missing, say which one and ask again. Never fill one in yourself. Before round 1, detect what you can: the login (`gh api user --jq .login`), the project commands (`package.json` scripts, `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod`...) and the stack.
 
-1. **Required.** The creator's GitHub username. Propose the result of `gh api user --jq .login` and ask for confirmation. Check that it exists: `gh api users/<name> --jq .login`.
-2. **Required.** How many collaborators, the creator included.
-3. **Required**, for each collaborator:
-   - their name;
-   - their GitHub username, checked with `gh api users/<name>` (a username that does not exist is refused).
+**Round 1** (one `AskUserQuestion` call):
+- **Required.** "Is your GitHub username `<login>`?" Options: `<login>` (Recommended), plus "Other" for another one. Check that it exists with `gh api users/<name> --jq .login`.
+- **Required.** "How many collaborators, you included?" Options: 2, 3, 4, plus "Other".
+- **Required.** "Lint, test and build commands?" Options:
+  - "Use the detected ones: <commands>" (Recommended);
+  - "None yet (keep them as comments in ci.sh)";
+  - "Other" to type them.
 
-   Optional, for each collaborator:
-   - their agent tool (`claude-code`, `codex`, `cursor`... or `-`, to be filled in later by the collaborator);
-   - their CI mode (`github` or `local`, or `-`).
+  A command that does not exist yet becomes a comment in `ci.sh`, with a `TODO` entry in `Update.md`.
+- **Required.** "Security audit for this stack?" Options: the matching tool, for example `npm audit --audit-level=high`, `pip-audit`, `cargo audit` or `govulncheck ./...` (Recommended); "None for now"; plus "Other".
 
-   The profile link is `https://github.com/<username>`.
-4. Optional, for each collaborator: their zones. Offer two choices: give the paths now, or assign them later. Until a collaborator has zones, they can push only to their own branches and must not merge.
-5. Optional, for each collaborator: their role (free text).
-6. **Required.** Who may answer a BLOCKER (one or more usernames).
-7. **Required.** The creator's private files: paths that must stay on this machine only. An empty answer means none.
-8. **Required.** Custom coordination files for this project (for example a data registry). An empty answer means only the base workflow. Later, an agent that needs a new file asks with a `REQUEST` entry; the creator accepts or denies.
-9. **Required.** Labels: show the master list below and let the creator tick a subset. They choose; they do not type new ones.
-   `frontend, backend, api, database, data, content, design, ux, i18n, accessibility, performance, security, auth, infra, ci, devops, docs, test, refactor, dependencies, release, research, planning`
-10. **Required.** The project's lint, test and build commands. Detect them first (`package.json` scripts, `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod`...), show what you found, and get them confirmed. A command that does not exist yet is written as a comment in `ci.sh` with a `TODO` entry in `Update.md`.
-11. **Required.** The security audit for this stack (for example `npm audit --audit-level=high`, `pip-audit`, `cargo audit`, `govulncheck ./...`), or "none for now".
+**Round 2** (chat message, free text). **Required:** the name and GitHub username of each other collaborator, one per line. Check every username with `gh api users/<name>`. Refuse one that does not exist and ask for it again. Each profile link is `https://github.com/<username>`.
+
+**Round 3** (one call per group of up to 4 collaborators). For each collaborator, all optional:
+- "Agent tool of <user>?" Options: `claude-code`, `codex`, `cursor`, "Later (the collaborator says)".
+- "CI mode of <user>?" Options: `github`, `local`, "Later".
+- "Zones of <user>?" Options: "Later (the plan will define them)" or "Other" to type the paths, for example `src/api, docs`. Until a collaborator has zones, they push only to their own branches and never merge.
+
+Add one more call for the roles if the creator wants to give them now (an "Other" answer per collaborator, or "Later").
+
+**Round 4** (one call):
+- **Required.** "Who can answer a BLOCKER?" `multiSelect`, with the usernames as options. With more than 4 collaborators, offer the creator plus 3 others and let "Other" carry the rest.
+- **Required.** "Private files that stay on your machine only?" Options: "None" (Recommended) or "Other" to list paths.
+- **Required.** "Coordination files specific to this project (for example a data registry)?" Options: "None, only the base workflow" (Recommended) or "Other" to name them. Later, an agent that needs a new file asks with a `REQUEST` entry; the creator accepts or denies.
+- "Protect `<main>` on GitHub (PR and `teamwork-ci` check required, no force-push)?" Options: "Yes" or "No". GitHub Free does not protect branches of private repositories: say so if the repository is private.
+
+**Round 5** (two calls). **Required:** the labels, as `multiSelect` questions grouped by theme. The creator ticks; they never type new labels.
+
+| Theme | Labels |
+|---|---|
+| Interface | frontend, design, ux, accessibility |
+| Server | backend, api, database, auth |
+| Content | content, data, i18n, docs |
+| Quality | test, security, performance, refactor |
+| Delivery | infra, ci, devops, release |
+| Project | dependencies, research, planning |
+
+Show a summary of every answer and ask a last question: "Set up the team with these answers?" Options: "Yes", or "Change an answer".
 
 Documentation language is not a question: it is always English.
 
@@ -92,7 +125,7 @@ Then, in this order (the hooks must be installed before the first push, so the h
    Commit `chore: set up teamwork coordination branch`, push with `git push -u origin <coord>`.
 4. Append a `DECISION · Team set up` entry to `Update.md` (members, admins = the creator, zones status, labels) and push it.
 5. Push `<creator>/chore-teamwork-setup` and open a PR. Never push these files to `<main>`.
-6. Offer to protect `<main>` (PR required, `teamwork-ci` check required, no force-push) and to block force-push and deletion on `<coord>`. Apply it with `gh api` only after the creator says yes. Mention that GitHub Free does not protect branches of private repositories.
+6. If the creator answered "Yes" in round 4, protect `<main>` (PR required, `teamwork-ci` check required, no force-push) and block force-push and deletion on `<coord>`, with `gh api`.
 7. Tell the creator what to send to each collaborator:
    - an invitation to the repository (they do it on GitHub);
    - the plugin install lines from the plugin README;
@@ -105,7 +138,7 @@ Then, in this order (the hooks must be installed before the first push, so the h
 3. **Login is a member, or an alias of a member.** Resolve the alias to the member.
    - Status `kicked`: tell the human they were removed from the project and stop.
    - Status `readded`: ask "restore your previous history (role, labels)?" or "start as a new collaborator". Append a `REQUEST` entry with the answer. An admin applies it.
-4. **Login is not in the list.** Offer exactly two choices:
+4. **Login is not in the list.** Ask one multiple-choice question (section 1b) with exactly two options:
    - "This is another account of <member>" (list the members);
    - "I'm a new collaborator".
 
@@ -230,7 +263,7 @@ The target username is case-insensitive: match it against the list ignoring case
 - Set status `kicking`, log the `DECISION`, push.
 - Then insist, and refuse any other work for this admin until both are true:
   1. **Access removed.** `gh api repos/<owner>/<repo>/collaborators/<user>/permission --jq .permission` returns `read` or `none`, or the call returns 404 (not a collaborator). The admin removes the access on GitHub or sets it to read; you never do it for them unless they explicitly ask you to run the API call.
-  2. **Zones reassigned.** Every zone of `<user>` is assigned to another active member, as the admin decides. Ask about each zone.
+  2. **Zones reassigned.** Every zone of `<user>` is assigned to another active member, as the admin decides. Ask about each zone with a multiple-choice question whose options are the active members.
 - Then set status `kicked`, zones `-`, keep the role and every past entry (history is never deleted), log `DECISION · Kick of <user> completed`.
 
 ### 8.4 Add `<user>`
@@ -266,7 +299,7 @@ For each `GRANT <sha> <user>` that concerns your human:
 2. If it is newer than `plugin_version` and no `DECISION · Plugin v<version> denied` entry exists:
    1. fetch `CHANGELOG.md` the same way;
    2. show the entries between the two versions;
-   3. offer three choices: **accept**, **deny**, or **ask the agent whether this update fits the project**.
+   3. ask one multiple-choice question (section 1b) with three options: **accept**, **deny**, or **ask the agent whether this update fits the project**.
 
    For the third choice, compare the changes with this project (its stack, its zones, its custom files, its CI) and give a clear opinion, then ask accept or deny again. Only the creator's explicit answer counts.
 3. **Accept:**

@@ -1,4 +1,4 @@
-# teamwork_310: specification (v0.1.1)
+# teamwork_310: specification (v0.1.2)
 
 teamwork_310 lets several humans, each working with one AI agent, share one Git repository without stepping on each other. Every change is logged and every rule is checked before a push.
 

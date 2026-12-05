@@ -10,7 +10,7 @@
       "name": "teamwork-310",
       "source": "./",
       "description": "Coordination branch, append-only log, pre-push hook and shared CI for teams of humans and AI agents.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": { "name": "simoosh", "url": "https://github.com/simoosh" },
       "repository": "https://github.com/simoosh/teamworK_310"
     }

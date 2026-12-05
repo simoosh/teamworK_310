@@ -22,7 +22,7 @@ Read the whole protocol before acting. Then run its section 2 ("Which procedure 
 ## 2. How to talk to the user
 
 - Speak the user's language. Everything written to the repository is in English.
-- Setup and Join ask questions. Ask the required ones and refuse to go on while one is missing. Never fill one in yourself.
+- Setup, Join, admin commands and updates ask questions. Ask them with the `AskUserQuestion` tool, in multiple-choice rounds (protocol section 1b), never as a list in the chat. Refuse to go on while a required answer is missing. Never fill one in yourself.
 - Plugin version: read `version` in `<plugin root>/.claude-plugin/plugin.json`. Setup writes it into `team.conf`.
 - Never add an AI co-author or mention AI in commits, PRs or files.
 - The admin commands are separate skills:
