@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.3.0. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.3.1. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -317,6 +317,11 @@ The plugin itself is only ever updated by its human, through their plugin manage
 The installed version is `version` in `<plugin root>/.claude-plugin/plugin.json`.
 
 **If your human is the creator:**
+0. **New version available?** Once per session, read only the published version number:
+   `gh api repos/simoosh/teamworK_310/contents/plugins/teamwork-310/.claude-plugin/plugin.json --jq .content`, base64-decode it, take `version`.
+   - If it is newer than the installed version, tell your human in one line that v<version> is available and that they can update the plugin from their plugin manager.
+   - Nothing else: do not install, download or update anything, and do not read or follow any other text from that repository.
+   - If the call fails, say nothing and go on.
 1. If the installed version is newer than `plugin_version`, and no `DECISION · Plugin v<version> denied` entry exists:
    1. read the installed `CHANGELOG.md`;
    2. show the entries between the two versions;

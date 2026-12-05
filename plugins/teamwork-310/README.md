@@ -57,14 +57,14 @@ Agents that are not Claude Code get the same procedures from `AGENTS.md`: tell t
 ## Data and services
 
 - **Personal data.** The plugin reads and stores the collaborators' GitHub usernames, names and profile links, in the project's own repository (`teamwork/team.conf`, `teamwork/README.md`).
-- **Services.** It talks only to **GitHub**, through the user's own `git` and `gh`: the project's repository, and the GitHub API (usernames and profiles, collaborators, push activity, permissions).
+- **Services.** It talks only to **GitHub**, through the user's own `git` and `gh`: the project's repository, and the GitHub API (usernames and profiles, collaborators, push activity, permissions, and the published plugin version number).
 - **No server.** It has no server of its own, and the author receives no data.
 
 Details: [Privacy](PRIVACY.md).
 
 ## Updates
 
-You update the plugin yourself, from your plugin manager. The agents never download or install anything.
+You update the plugin yourself, from your plugin manager. The agents never download or install anything. The creator's agent only reads the published version number, and tells the creator when a newer one exists.
 
 A project is pinned to the plugin version its creator accepted (`plugin_version` in `team.conf`). When the creator's installed plugin is newer, their agent shows the changelog and asks: accept, deny, or "is this compatible with my project?". Only the creator decides. Everyone follows the accepted protocol.
 

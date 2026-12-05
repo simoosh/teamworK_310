@@ -1,4 +1,4 @@
-# teamwork_310: specification (v0.3.0)
+# teamwork_310: specification (v0.3.1)
 
 teamwork_310 lets several humans, each working with one AI agent, share one Git repository without stepping on each other. Every change is logged and every rule is checked before a push.
 
@@ -204,6 +204,7 @@ The creator is the permanent root of trust: they may always give themselves admi
 
 - `team.conf` pins `plugin_version`, and the coordination branch holds the matching `PROTOCOL.md`. The pinned protocol governs every agent, whatever plugin version is installed locally.
 - Humans update the plugin only through their plugin manager. Agents never download, install or update it, and never fetch files from the internet to replace project files.
+- Once per session, the creator's agent reads the published version number (only that) in `simoosh/teamworK_310`. If it is newer than the installed one, the agent tells the creator they can update from their plugin manager.
 - At each session, the creator's agent compares the pinned version with the **installed** plugin version.
 - If a newer version exists, it shows the installed `CHANGELOG.md` entries and offers: accept, deny, or "ask the agent whether it fits this project". The agent answers, then the creator decides.
 - **Accept:**

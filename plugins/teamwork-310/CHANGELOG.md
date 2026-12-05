@@ -2,6 +2,12 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.3.1 (2026-12-05)
+
+- Once per session, the creator's agent reads the published version number (only that) and tells the creator when an update is available from their plugin manager. It installs nothing.
+
+What changes for a project that accepts it: nothing in the project files.
+
 ## 0.3.0 (2026-12-05)
 
 - Agents no longer update the plugin or fetch anything to replace project files.
