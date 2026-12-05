@@ -2,6 +2,17 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.1.3 (2026-12-05)
+
+- Setup round 2 no longer asks the creator to type names and usernames.
+  - The agent lists the repository collaborators and pending invitations as options to tick.
+  - It fills names and profile links from GitHub.
+  - The creator only confirms a table.
+  - "Other" stays for people not invited yet.
+- When the agent's tool can show a form (the Claude desktop app's widget), multi-field answers are entered in a table form instead of typed lines.
+
+What changes for a project that accepts it: only how the setup asks questions.
+
 ## 0.1.2 (2026-12-05)
 
 - Every question is now a multiple-choice question: in Claude Code, the agent uses the `AskUserQuestion` tool, and other agents use numbered choices.

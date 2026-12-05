@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.1.2. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.1.3. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -40,9 +40,12 @@ Every choice the protocol asks for is a multiple-choice question.
   - Use `multiSelect: true` when several answers can be true.
   - The tool always adds an "Other" field. That is where the human types a free answer (a username, a path, a command).
 - **Other agents:** if your tool has a similar question UI, use it. Otherwise write each question as a numbered multiple-choice list, one round at a time, and wait.
-- **Free text** (names, usernames, paths) that no option can cover:
-  - offer the detected value as an option when there is one, and let "Other" carry the rest;
-  - otherwise ask for all of it in one short chat message, for example "the name and GitHub username of each collaborator, one per line".
+- **Avoid typing.** Detect what you can and offer it as options, so the human only ticks.
+  - When several fields must be filled for several people or items, and your tool can show a form, use the form. In the Claude desktop app this is the `show_widget` tool, whose `sendPrompt()` sends the answers back.
+    - Draw a table with one row per item, input fields and the detected values prefilled.
+    - Add a Submit button that sends one line per row.
+    - Keep "Other" free text as the fallback.
+  - Without a form tool, ask in one short message, one line per item, and parse the answers yourself.
 - **Required questions:** never offer an option that skips a required question.
 
 ## 2. Which procedure to run
@@ -76,7 +79,22 @@ Ask the questions in the human's language, as multiple-choice rounds (section 1b
   A command that does not exist yet becomes a comment in `ci.sh`, with a `TODO` entry in `Update.md`.
 - **Required.** "Security audit for this stack?" Options: the matching tool, for example `npm audit --audit-level=high`, `pip-audit`, `cargo audit` or `govulncheck ./...` (Recommended); "None for now"; plus "Other".
 
-**Round 2** (chat message, free text). **Required:** the name and GitHub username of each other collaborator, one per line. Check every username with `gh api users/<name>`. Refuse one that does not exist and ask for it again. Each profile link is `https://github.com/<username>`.
+**Round 2: who is on the team. Required.** The goal is that the creator types as little as possible.
+1. Detect the candidates:
+   - the repository collaborators (`gh api repos/<owner>/<repo>/collaborators --jq '.[].login'`);
+   - the pending invitations (`gh api repos/<owner>/<repo>/invitations --jq '.[].invitee.login'`).
+
+   Leave out the creator.
+2. Ask "Who is on the team?" with `multiSelect`, one option per candidate. The description of each option is the profile name (`gh api users/<login> --jq .name`). With more than 4 candidates, split them across several questions of the same call. "Other" carries usernames that are not invited yet, comma-separated. Tell the creator to invite them on GitHub later.
+3. Check that every username exists with `gh api users/<name>`. Refuse one that does not exist and ask for it again.
+4. For each person, fill in without asking:
+   - the name, from the GitHub profile name (or the login when the profile has none);
+   - the profile link, `https://github.com/<username>`.
+
+   The creator's own name comes from their profile the same way.
+5. Show the result as a table (name | GitHub username | link). Ask one question: "Are these names right?" Options: "Yes" (Recommended) or "Other" to correct one, for example `octocat = Octo`. If the creator wants to fill everything at once and a form tool exists, show the table as a form instead (section 1b).
+
+The number of collaborators from round 1 must match. If it does not, say so and ask which is right.
 
 **Round 3** (one call per group of up to 4 collaborators). For each collaborator, all optional:
 - "Agent tool of <user>?" Options: `claude-code`, `codex`, `cursor`, "Later (the collaborator says)".
