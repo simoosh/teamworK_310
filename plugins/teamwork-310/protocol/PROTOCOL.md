@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.2.1. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.3.0. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -310,26 +310,29 @@ For each `GRANT <sha> <user>` that concerns your human:
 
 ## 9. Plugin updates
 
-`team.conf` pins `plugin_version`. The pinned `PROTOCOL.md` on `<coord>` governs.
+`team.conf` pins `plugin_version`. The pinned `PROTOCOL.md` on `<coord>` governs every agent.
+
+The plugin itself is only ever updated by its human, through their plugin manager (the Claude app or `/plugin`). An agent never downloads, installs or updates a plugin, and never fetches instructions or files from the internet to replace the project's files. Everything below uses the copy of the plugin that is already installed.
+
+The installed version is `version` in `<plugin root>/.claude-plugin/plugin.json`.
 
 **If your human is the creator:**
-1. Read the latest version: `gh api repos/simoosh/teamworK_310/contents/plugins/teamwork-310/.claude-plugin/plugin.json --jq .content`, base64-decode it, read `version`. If the call fails, say so once and go on.
-2. If it is newer than `plugin_version` and no `DECISION · Plugin v<version> denied` entry exists:
-   1. fetch `plugins/teamwork-310/CHANGELOG.md` the same way;
+1. If the installed version is newer than `plugin_version`, and no `DECISION · Plugin v<version> denied` entry exists:
+   1. read the installed `CHANGELOG.md`;
    2. show the entries between the two versions;
    3. ask one multiple-choice question (section 1b) with three options: **accept**, **deny**, or **ask the agent whether this update fits the project**.
 
    For the third choice, compare the changes with this project (its stack, its zones, its custom files, its CI) and give a clear opinion, then ask accept or deny again. Only the creator's explicit answer counts.
-3. **Accept:**
-   1. replace `teamwork/PROTOCOL.md` with the new version;
+2. **Accept**, from the installed plugin's files only:
+   1. copy the installed `protocol/PROTOCOL.md` to `teamwork/PROTOCOL.md`;
    2. set `plugin_version`, push to `<coord>`;
-   3. open a PR from `<creator>/chore-teamwork-<version>` with the new main-side files (keep the project's CI commands and toolchain);
+   3. open a PR from `<creator>/chore-teamwork-<version>` with the main-side files from the installed `templates/main-files.md`, keeping the project's CI commands and toolchain;
    4. append `DECISION · Plugin v<version> accepted`.
-4. **Deny:** append `DECISION · Plugin v<version> denied`. Do not offer that version again.
+3. **Deny:** append `DECISION · Plugin v<version> denied`. Do not offer that version again.
 
 **If your human is not the creator:**
-- If you are Claude Code and your installed plugin is older than `plugin_version`, update it without asking: `claude plugin marketplace update teamwork-310` then `claude plugin update teamwork-310@teamwork-310`, and tell your human it was done.
-- Whatever your local version, follow the pinned `PROTOCOL.md`.
+- If the installed version is older than `plugin_version`, tell your human once per session that the project uses v<plugin_version>, and that they can update the plugin from their plugin manager. Do not update it yourself.
+- Whatever your installed version, follow the pinned `PROTOCOL.md`.
 
 ## 10. When something fails
 

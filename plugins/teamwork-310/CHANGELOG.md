@@ -2,6 +2,16 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.3.0 (2026-12-05)
+
+- Agents no longer update the plugin or fetch anything to replace project files.
+  - Humans update the plugin from their plugin manager.
+  - The creator's agent compares the pinned version with the installed plugin, and an accepted update copies the installed files.
+  - Collaborators whose plugin is older are told they can update it.
+- The GitHub Actions checkout step is pinned to a commit (v4.2.2).
+
+What changes for a project that accepts it: the workflow pins `actions/checkout`, and `project.conf` drops `plugin_repo`.
+
 ## 0.2.1 (2026-12-05)
 
 - The development tools (self-test, template extractor) left the public repository: the directory refuses shell scripts anywhere in it. New icon.

@@ -18,8 +18,7 @@ The plugin uses only **GitHub**, through the user's own `git` and GitHub CLI (`g
 - the GitHub API, to:
   - check that usernames exist and read public profile names;
   - list the repository's collaborators and its push activity (for the admin audit);
-  - check a collaborator's permission (for a kick);
-  - read the latest plugin version from `github.com/simoosh/teamworK_310`.
+  - check a collaborator's permission (for a kick).
 
 Nothing is sent anywhere else. The data stays wherever the project's repository lives, under that repository's access rules. Deleting the coordination branch deletes it.
 

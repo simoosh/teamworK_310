@@ -42,7 +42,7 @@ jobs:
   teamwork-ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       # >>> toolchain: written at setup for the project's stack, for example:
       # - uses: actions/setup-node@v4
       #   with:
@@ -480,7 +480,6 @@ tw_load() {
 # teamwork_310 project settings, written at setup. Copied to .git/teamwork-project.conf by install-hooks.sh.
 coord_branch=teamwork
 main_branch=main
-plugin_repo=simoosh/teamworK_310
 ````
 
 ## `.teamwork/secret-patterns.txt`

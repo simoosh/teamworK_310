@@ -1,4 +1,4 @@
-# teamwork_310: specification (v0.2.1)
+# teamwork_310: specification (v0.3.0)
 
 teamwork_310 lets several humans, each working with one AI agent, share one Git repository without stepping on each other. Every change is logged and every rule is checked before a push.
 
@@ -203,14 +203,15 @@ The creator is the permanent root of trust: they may always give themselves admi
 ## 10. Plugin updates
 
 - `team.conf` pins `plugin_version`, and the coordination branch holds the matching `PROTOCOL.md`. The pinned protocol governs every agent, whatever plugin version is installed locally.
-- At each session, the creator's agent compares the pinned version with the latest one in `simoosh/teamworK_310` (`plugins/teamwork-310/.claude-plugin/plugin.json`).
-- If a newer version exists, it shows the `CHANGELOG.md` entries and offers: accept, deny, or "ask the agent whether it fits this project". The agent answers, then the creator decides.
+- Humans update the plugin only through their plugin manager. Agents never download, install or update it, and never fetch files from the internet to replace project files.
+- At each session, the creator's agent compares the pinned version with the **installed** plugin version.
+- If a newer version exists, it shows the installed `CHANGELOG.md` entries and offers: accept, deny, or "ask the agent whether it fits this project". The agent answers, then the creator decides.
 - **Accept:**
   1. new `PROTOCOL.md` and `plugin_version` pushed to the coordination branch;
   2. a PR with the new main-side files;
   3. a `DECISION` entry.
 - **Deny:** a `DECISION · Plugin vX.Y.Z denied` entry, so the same version is not offered again.
-- Other collaborators' agents (Claude Code) update their plugin without asking (`claude plugin marketplace update`, then `claude plugin update`) when their local version is older than the pinned one. Others just follow the pinned `PROTOCOL.md`.
+- When another collaborator's installed plugin is older than the pinned version, their agent tells them they can update it from their plugin manager. Every agent follows the pinned `PROTOCOL.md` whatever its installed version.
 
 ## 11. Known limits (v1)
 
