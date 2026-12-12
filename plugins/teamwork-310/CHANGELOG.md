@@ -2,6 +2,17 @@
 
 Each version lists what changes for a project that accepts it. The creator's agent shows these entries before the creator accepts or denies an update.
 
+## 0.3.2 (2026-12-12)
+
+Changes asked by the Claude plugin directory review.
+
+- The creator's agent no longer reads the published version number on GitHub. Updates are only seen through the installed plugin.
+- Agents never change repository settings:
+  - branch protection is now a list of steps the creator applies in GitHub's settings;
+  - during a kick, the agent only reads the collaborator's permission.
+
+What changes for a project that accepts it: nothing in the project files.
+
 ## 0.3.1 (2026-12-05)
 
 - Once per session, the creator's agent reads the published version number (only that) and tells the creator when an update is available from their plugin manager. It installs nothing.

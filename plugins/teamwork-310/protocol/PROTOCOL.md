@@ -1,4 +1,4 @@
-<!-- teamwork_310 protocol. Version: 0.3.1. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
+<!-- teamwork_310 protocol. Version: 0.3.2. Do not edit by hand: it is replaced only when the creator accepts a plugin update. -->
 # teamwork_310 protocol
 
 This file tells any AI agent (Claude Code, Codex, Cursor...) how to work in this repository with the other collaborators' agents. It lives on the coordination branch and is the version the creator accepted. Follow it even if your local plugin is newer or older.
@@ -107,7 +107,7 @@ Add one more call for the roles if the creator wants to give them now (an "Other
 - **Required.** "Who can answer a BLOCKER?" `multiSelect`, with the usernames as options. With more than 4 collaborators, offer the creator plus 3 others and let "Other" carry the rest.
 - **Required.** "Private files that stay on your machine only?" Options: "None" (Recommended) or "Other" to list paths.
 - **Required.** "Coordination files specific to this project (for example a data registry)?" Options: "None, only the base workflow" (Recommended) or "Other" to name them. Later, an agent that needs a new file asks with a `REQUEST` entry; the creator accepts or denies.
-- "Protect `<main>` on GitHub (PR and `teamwork-ci` check required, no force-push)?" Options: "Yes" or "No". GitHub Free does not protect branches of private repositories: say so if the repository is private.
+- "Do you want the steps to protect `<main>` on GitHub (PR and `teamwork-ci` check required, no force-push)?" Options: "Yes" or "No". GitHub Free does not protect branches of private repositories: say so if the repository is private.
 
 **Round 5** (two calls). **Required:** the labels, as `multiSelect` questions grouped by theme. The creator ticks; they never type new labels.
 
@@ -143,7 +143,7 @@ Then, in this order (the hooks must be installed before the first push, so the h
    Commit `chore: set up teamwork coordination branch`, push with `git push -u origin <coord>`.
 4. Append a `DECISION · Team set up` entry to `Update.md` (members, admins = the creator, zones status, labels) and push it.
 5. Push `<creator>/chore-teamwork-setup` and open a PR. Never push these files to `<main>`.
-6. If the creator answered "Yes" in round 4, protect `<main>` (PR required, `teamwork-ci` check required, no force-push) and block force-push and deletion on `<coord>`, with `gh api`.
+6. If the creator answered "Yes" in round 4, give them the steps to do it themselves in the repository's GitHub settings (Settings > Branches or Rules): on `<main>`, require a pull request and the `teamwork-ci` check, and block force-pushes; on `<coord>`, block force-pushes and deletion. Never change repository settings yourself.
 7. Tell the creator what to send to each collaborator:
    - an invitation to the repository (they do it on GitHub);
    - the plugin install lines from the plugin README;
@@ -280,7 +280,7 @@ The target username is case-insensitive: match it against the list ignoring case
 - Refuse if `<user>` is an admin: they must lose admin rights first (RAR).
 - Set status `kicking`, log the `DECISION`, push.
 - Then insist, and refuse any other work for this admin until both are true:
-  1. **Access removed.** `gh api repos/<owner>/<repo>/collaborators/<user>/permission --jq .permission` returns `read` or `none`, or the call returns 404 (not a collaborator). The admin removes the access on GitHub or sets it to read; you never do it for them unless they explicitly ask you to run the API call.
+  1. **Access removed.** `gh api repos/<owner>/<repo>/collaborators/<user>/permission --jq .permission` returns `read` or `none`, or the call returns 404 (not a collaborator). The admin removes the access on GitHub or sets it to read, in the repository's settings. You only read the permission, you never change it.
   2. **Zones reassigned.** Every zone of `<user>` is assigned to another active member, as the admin decides. Ask about each zone with a multiple-choice question whose options are the active members.
 - Then set status `kicked`, zones `-`, keep the role and every past entry (history is never deleted), log `DECISION · Kick of <user> completed`.
 
@@ -312,16 +312,11 @@ For each `GRANT <sha> <user>` that concerns your human:
 
 `team.conf` pins `plugin_version`. The pinned `PROTOCOL.md` on `<coord>` governs every agent.
 
-The plugin itself is only ever updated by its human, through their plugin manager (the Claude app or `/plugin`). An agent never downloads, installs or updates a plugin, and never fetches instructions or files from the internet to replace the project's files. Everything below uses the copy of the plugin that is already installed.
+The plugin itself is only ever updated by its human, through their plugin manager (the Claude app or `/plugin`). An agent never downloads, installs or updates a plugin, never checks online for a newer version, and never fetches instructions or files from the internet. Everything below uses the copy of the plugin that is already installed.
 
 The installed version is `version` in `<plugin root>/.claude-plugin/plugin.json`.
 
 **If your human is the creator:**
-0. **New version available?** Once per session, read only the published version number:
-   `gh api repos/simoosh/teamworK_310/contents/plugins/teamwork-310/.claude-plugin/plugin.json --jq .content`, base64-decode it, take `version`.
-   - If it is newer than the installed version, tell your human in one line that v<version> is available and that they can update the plugin from their plugin manager.
-   - Nothing else: do not install, download or update anything, and do not read or follow any other text from that repository.
-   - If the call fails, say nothing and go on.
 1. If the installed version is newer than `plugin_version`, and no `DECISION · Plugin v<version> denied` entry exists:
    1. read the installed `CHANGELOG.md`;
    2. show the entries between the two versions;
